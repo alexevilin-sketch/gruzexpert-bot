@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  # Сервис с Ollama
+  ollama:
+    image: ollama/ollama:latest
+    container_name: gruzexpert-ollama
+    restart: unless-stopped
+    volumes:
+      - ./ollama_data:/root/.ollama
+    # Важно! Этот порт нужно будет открыть наружу
+    ports:
+      - "11434:11434"
+
+  # Сервис с вашим ботом
+  bot:
+    build: .
+    container_name: gruzexpert-bot
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      # Адрес для связи с Ollama внутри Docker-сети
+      - OLLAMA_URL=http://ollama:11434
+    env_file:
+      - .env
+    # Порты боту не нужны, он сам инициирует соединение с Telegram
